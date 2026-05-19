@@ -1,0 +1,38 @@
+CC      := g++
+CFLAGS  := -Wall -Wextra -g -O2 -I include -MMD -MP
+
+SRC_DIR := src
+OBJ_DIR := obj
+TARGET  := krona1-vm
+
+SRCS    := $(shell find $(SRC_DIR) -name "*.cpp")
+INC     := $(shell find include -name "*.h")
+OBJS    := $(SRCS:$(SRC_DIR)/%.cpp=$(OBJ_DIR)/%.o)
+DEPS    := $(OBJS:.o=.d)
+
+all: $(TARGET)
+
+$(TARGET): $(OBJS)
+	@echo "     LD $@"
+	@$(CC) $(OBJS) -o $@
+
+$(OBJ_DIR)/%.o: $(SRC_DIR)/%.cpp
+	@mkdir -p $(dir $@)
+	@echo "     CC $<"
+	@$(CC) $(CFLAGS) -c $< -o $@
+
+clean:
+	@echo "Cleaning up..."
+	@rm -rf $(OBJ_DIR) $(TARGET) build
+
+install:
+	@echo "Installing..."
+	@cp kscript /usr/local/bin/kscript
+
+format:
+	@echo "Formatting code..."
+	@clang-format -i $(SRCS) $(INC)
+
+.PHONY: all clean install format
+
+-include $(DEPS)
